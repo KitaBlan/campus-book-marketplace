@@ -147,7 +147,7 @@ CampusBookSwap/
 ### 1️⃣ 克隆项目
 
 ```bash
-git clone https://github.com/your-username/CampusBookSwap.git
+git clone https://github.com/KitaBlan/Campus-Second-Hand-Book-Trading-and-Exchange-Platform.git
 cd CampusBookSwap
 ```
 
