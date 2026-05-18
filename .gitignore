@@ -1,0 +1,35 @@
+# ===== Java / Maven =====
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.log
+*.tmp
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.DS_Store
+
+# ===== Node / Vue / Vite =====
+node_modules/
+dist/
+.env.local
+.env.*.local
+*.local
+
+# ===== Upload =====
+campus-book-server/uploads/
+!campus-book-server/uploads/.gitkeep
+
+# ===== OS =====
+Thumbs.db
+Desktop.ini
