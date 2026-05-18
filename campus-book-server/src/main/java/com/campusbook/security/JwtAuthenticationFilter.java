@@ -33,6 +33,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             User user = userMapper.selectById(userId);
             if (user != null && user.getStatus() != null && user.getStatus() == 1) {
                 var claims = jwtUtil.parseToken(token);
+                Integer tokenVersion = claims.get("tokenVersion", Integer.class);
+                Integer userTokenVersion = user.getTokenVersion();
+                if (tokenVersion != null && userTokenVersion != null && !tokenVersion.equals(userTokenVersion)) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"code\":401,\"message\":\"密码已修改，请重新登录\"}");
+                    return;
+                }
                 String role = claims.get("role", String.class);
                 var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role));
                 var authentication = new UsernamePasswordAuthenticationToken(userId, null, authorities);

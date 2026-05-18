@@ -38,7 +38,7 @@
           <div class="order-book">
             <div class="book-cover-thumb">
               <el-image
-                :src="order.bookCover || '' || ''"
+                :src="order.bookCover || ''"
                 fit="cover"
                 style="width: 64px; height: 80px; border-radius: 4px;"
               >
@@ -270,12 +270,12 @@ async function submitReview() {
   }
   reviewDialog.value.submitting = true
   try {
-    await updateOrderStatus(reviewDialog.value.orderId, 'completed')
     await createReview({
       orderId: reviewDialog.value.orderId,
       rating: reviewDialog.value.rating,
       content: reviewDialog.value.content
     })
+    await updateOrderStatus(reviewDialog.value.orderId, 'completed')
     ElMessage.success('评价成功')
     reviewDialog.value.visible = false
     fetchOrders()
@@ -310,117 +310,47 @@ function formatDate(dateStr) {
 </script>
 
 <style scoped lang="scss">
-.order-list {
-  padding-top: 16px;
-  max-width: 860px;
-  margin: 0 auto;
-}
+.order-list { padding-top: 16px; max-width: 860px; margin: 0 auto; }
 
-.order-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
+.order-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.page-title { font-size: 22px; font-weight: 700; margin: 0; }
 
-.page-title {
-  font-size: 22px;
-  font-weight: 600;
-}
-
-.empty-state {
-  padding: 60px 0;
-}
+.empty-state { padding: 60px 0; }
 
 .order-card {
-  margin-bottom: 16px;
-  border-radius: 8px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--border-color) !important;
+  transition: all 0.25s;
+
+  &:hover { border-color: var(--primary) !important; box-shadow: var(--shadow-md) !important; }
 }
 
 .order-card-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #f0f0f0;
+  display: flex; align-items: center; gap: 12px;
+  padding-bottom: 14px; border-bottom: 1px solid #f1f5f9;
   font-size: 13px;
 
-  .order-no {
-    color: var(--text-secondary);
-  }
-
-  .order-time {
-    margin-left: auto;
-    color: var(--text-secondary);
-  }
+  .order-no { color: var(--text-secondary); }
+  .order-time { margin-left: auto; color: var(--text-secondary); }
 }
 
-.order-card-body {
-  padding: 12px 0;
-}
-
-.order-book {
-  display: flex;
-  gap: 14px;
-}
-
-.book-cover-thumb {
-  flex-shrink: 0;
-}
+.order-card-body { padding: 14px 0; }
+.order-book { display: flex; gap: 14px; }
+.book-cover-thumb { flex-shrink: 0; }
 
 .thumb-placeholder {
-  width: 64px;
-  height: 80px;
-  border-radius: 4px;
-  background: #f5f5f5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 64px; height: 80px; border-radius: 8px;
+  background: #f1f5f9; display: flex; align-items: center; justify-content: center;
   color: var(--text-placeholder);
 }
 
-.order-book-info {
-  flex: 1;
-  min-width: 0;
-}
+.order-book-info { flex: 1; min-width: 0; }
+.order-book-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-price { font-size: 16px; font-weight: 700; color: #ef4444; margin-bottom: 4px; }
+.order-seller, .order-buyer { font-size: 13px; color: var(--text-secondary); }
 
-.order-book-title {
-  font-size: 15px;
-  font-weight: 500;
-  margin-bottom: 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.order-price {
-  font-size: 16px;
-  font-weight: 600;
-  color: #f56c6c;
-  margin-bottom: 4px;
-}
-
-.order-seller,
-.order-buyer {
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.order-card-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 12px;
-  border-top: 1px solid #f0f0f0;
-}
-
-.order-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.pagination-wrapper {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
-}
+.order-card-footer { display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+.order-actions { display: flex; gap: 8px; }
+.pagination-wrapper { display: flex; justify-content: center; margin-top: 24px; }
 </style>

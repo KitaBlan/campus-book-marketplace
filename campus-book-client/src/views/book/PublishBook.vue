@@ -198,7 +198,7 @@ async function handleSubmit() {
         title: form.title,
         author: form.author,
         isbn: form.isbn || null,
-        originalPrice: form.originalPrice || null,
+        originalPrice: form.originalPrice != null ? form.originalPrice : null,
         price: form.price,
         conditionLevel: form.conditionLevel,
         categoryId: form.categoryId,
@@ -215,8 +215,8 @@ async function handleSubmit() {
       }
       submitData.imageUrls = submitData.images
       delete submitData.images
-      submitData.originalPrice = submitData.originalPrice || null
-      if (!submitData.originalPrice) delete submitData.originalPrice
+      submitData.originalPrice = submitData.originalPrice != null ? submitData.originalPrice : null
+      if (submitData.originalPrice == null) delete submitData.originalPrice
       if (!submitData.isbn) delete submitData.isbn
       if (!submitData.description) delete submitData.description
       await createBook(submitData)

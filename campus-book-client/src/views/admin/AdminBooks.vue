@@ -33,12 +33,12 @@
       <el-table-column prop="author" label="作者" width="120" />
       <el-table-column label="卖家" width="120">
         <template #default="{ row }">
-          {{ row.sellerNickname || row.seller?.nickname || '未知' }}
+          {{ row.sellerName || '未知' }}
         </template>
       </el-table-column>
       <el-table-column prop="price" label="售价" width="100" align="center">
         <template #default="{ row }">
-          <span style="color: #f56c6c; font-weight: 600;">&yen;{{ row.price }}</span>
+          <span style="color: #ef4444; font-weight: 600;">&yen;{{ row.price }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="createTime" label="发布时间" width="170">

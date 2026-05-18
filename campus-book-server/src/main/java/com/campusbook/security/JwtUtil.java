@@ -25,10 +25,11 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(Long userId, String role) {
+    public String generateToken(Long userId, String role, Integer tokenVersion) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userId);
         claims.put("role", role);
+        claims.put("tokenVersion", tokenVersion != null ? tokenVersion : 0);
         return Jwts.builder()
                 .claims(claims)
                 .subject(String.valueOf(userId))

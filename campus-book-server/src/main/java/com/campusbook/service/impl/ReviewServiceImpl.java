@@ -135,6 +135,17 @@ public class ReviewServiceImpl implements ReviewService {
     public ReviewVO getReviewByOrderId(Long orderId, Long reviewerId) {
         Review review = reviewMapper.findByOrderIdAndReviewerId(orderId, reviewerId);
         if (review == null) return null;
+        return toReviewVO(review);
+    }
+
+    @Override
+    public ReviewVO getReviewByOrderId(Long orderId) {
+        Review review = reviewMapper.findByOrderId(orderId);
+        if (review == null) return null;
+        return toReviewVO(review);
+    }
+
+    private ReviewVO toReviewVO(Review review) {
         ReviewVO vo = new ReviewVO();
         BeanUtils.copyProperties(review, vo);
         User reviewer = userMapper.selectById(review.getReviewerId());

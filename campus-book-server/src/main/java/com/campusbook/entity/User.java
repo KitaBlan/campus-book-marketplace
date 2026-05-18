@@ -22,6 +22,7 @@ public class User {
     private String studentId;
     private String realName;
     private Integer creditScore;
+    private Integer tokenVersion;
     private String role;
     private Integer status;
     @TableField(fill = FieldFill.INSERT)

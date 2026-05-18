@@ -173,7 +173,7 @@ defineExpose({ scrollToBottom })
   flex-direction: row-reverse;
 
   .msg-bubble {
-    background: var(--primary-color);
+    background: var(--primary);
     color: #fff;
     border-radius: 12px 12px 2px 12px;
   }

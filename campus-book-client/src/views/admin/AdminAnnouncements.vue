@@ -36,11 +36,6 @@
       </el-table-column>
     </el-table>
 
-    <div class="pagination-wrapper" v-if="total > 0">
-      <el-pagination v-model:current-page="page" :page-size="pageSize" :total="total"
-        layout="total, prev, pager, next" @current-change="fetchAnnouncements" />
-    </div>
-
     <el-dialog v-model="dialog.visible" :title="dialog.isEdit ? '编辑公告' : '发布公告'" width="620px">
       <el-form ref="formRef" :model="dialog.form" :rules="dialogRules" label-width="80px">
         <el-form-item label="类型" prop="type">

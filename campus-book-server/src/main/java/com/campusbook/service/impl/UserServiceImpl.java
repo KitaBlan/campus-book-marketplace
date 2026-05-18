@@ -113,7 +113,7 @@ public class UserServiceImpl implements UserService {
 
         failedAttempts.remove(key);
 
-        String token = jwtUtil.generateToken(user.getId(), user.getRole());
+        String token = jwtUtil.generateToken(user.getId(), user.getRole(), user.getTokenVersion());
 
         Map<String, Object> result = new HashMap<>();
         result.put("token", token);
@@ -186,6 +186,7 @@ public class UserServiceImpl implements UserService {
         validatePasswordStrength(newPwd);
 
         user.setPassword(passwordEncoder.encode(newPwd));
+        user.setTokenVersion((user.getTokenVersion() != null ? user.getTokenVersion() : 0) + 1);
         userMapper.updateById(user);
     }
 

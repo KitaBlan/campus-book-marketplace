@@ -19,6 +19,7 @@ CREATE TABLE `user` (
   `student_id` VARCHAR(30) DEFAULT NULL COMMENT '学号',
   `real_name` VARCHAR(20) DEFAULT NULL COMMENT '真实姓名',
   `credit_score` INT DEFAULT 60 COMMENT '信用分(0-100)',
+  `token_version` INT DEFAULT 0 COMMENT 'Token版本号(修改密码后+1,使旧token失效)',
   `role` VARCHAR(20) DEFAULT 'USER' COMMENT '角色: USER/ADMIN',
   `status` TINYINT DEFAULT 1 COMMENT '状态: 1正常 0禁用',
   `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
@@ -304,5 +305,8 @@ INSERT INTO `book_category` (`name`, `parent_id`, `sort_order`) VALUES
 ('管理学', 5, 3);
 
 -- 插入管理员账号 (密码: admin123)
-INSERT INTO `user` (`username`, `password`, `nickname`, `role`, `credit_score`, `status`) VALUES
-('admin', '$2b$12$frTMMMOh46ndYzq.Lgd3COGvjzjkV4iu2AWYmohVjt8s2Vlz7kqmG', '系统管理员', 'ADMIN', 100, 1);
+INSERT INTO `user` (`username`, `password`, `nickname`, `role`, `credit_score`, `token_version`, `status`) VALUES
+('admin', '$2b$12$frTMMMOh46ndYzq.Lgd3COGvjzjkV4iu2AWYmohVjt8s2Vlz7kqmG', '系统管理员', 'ADMIN', 100, 0, 1);
+
+-- 如果数据库已存在,执行以下语句兼容旧版本
+-- ALTER TABLE `user` ADD COLUMN `token_version` INT DEFAULT 0 COMMENT 'Token版本号' AFTER `credit_score`;

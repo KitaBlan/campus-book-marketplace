@@ -1,7 +1,4 @@
-<p align="center">
-  <img src="data:image/svg+xml,..." width="80" alt="logo" style="display:none" />
-</p>
-<h1 align="center">📚 CampusBookSwap</h1>
+<h3 align="center">📚 CampusBookSwap</h3>
 <h3 align="center">校园二手书籍交易交流平台</h3>
 
 <p align="center">
@@ -10,6 +7,7 @@
   <img src="https://img.shields.io/badge/Vue-3.5-4fc08d.svg" alt="Vue" />
   <img src="https://img.shields.io/badge/MySQL-8.0-blue.svg" alt="MySQL" />
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License" />
+  <img src="https://img.shields.io/badge/status-stable-success.svg" alt="Status" />
 </p>
 
 <p align="center">
@@ -46,16 +44,16 @@
 - **审计日志** — 9种操作类型记录 + IP追踪(优先X-Forwarded-For) + 分页筛选
 
 ### 🔒 安全特性
-- JWT 无状态认证 + Spring Security URL层 + 方法层 @PreAuthorize 双重鉴权
+- JWT 无状态认证 + tokenVersion 机制(修改密码即时废止旧token) + Spring Security 双层鉴权
 - BCrypt 密码哈希(强度因子 12) + 强密码规则(大小写字母+数字)
-- 登录失败速率限制 + 禁用用户令牌即时失效
+- 登录失败速率限制(5次/5分钟) + 禁用用户令牌即时失效
 - CORS 白名单 + XSS 参数过滤(HtmlUtils.htmlEscape)
 - CSP / X-Content-Type-Options / X-Frame-Options 安全响应头
 - 文件上传: 扩展名白名单 + Content-Type 校验 + 大小限制 10MB
 - 乐观锁(@Version): Book 表 + Order 表(防超卖/防并发冲突)
 - 数据脱敏: 手机号 138****1234 / 邮箱 u***r@domain.com
 - 管理员自保护: 不可禁自己、不可发布/下单/评价
-- 审计日志全记录
+- 审计日志全记录(含delete_book/delete_review过滤)
 
 ---
 
@@ -99,20 +97,21 @@ CampusBookSwap/
 │   │   └── mapper/                    # 3个XML映射文件
 │   └── pom.xml
 │
-├── campus-book-client/                # 前端 Vue 3 工程 (32个Vue/JS文件)
+├── campus-book-client/                # 前端 Vue 3 工程 (47个Vue/JS文件)
 │   ├── src/
-│   │   ├── api/                       # 11个API请求模块
+│   │   ├── api/                       # 13个API请求模块
 │   │   ├── components/                # ChatWindow, ChatList, BookCard, ImageUploader
-│   │   ├── layouts/                   # MainLayout(导航+页脚)
+│   │   ├── layouts/                   # MainLayout(毛玻璃导航+页脚)
 │   │   ├── router/                    # 路由表+权限守卫
 │   │   ├── stores/                    # user + chat 状态管理
 │   │   ├── utils/                     # Axios封装 + WebSocket管理器
+│   │   ├── assets/styles/             # 设计系统(Indigo-Purple渐变色系)
 │   │   └── views/                     # 18个业务页面
-│   │       ├── home/                  # 首页
+│   │       ├── home/                  # 首页(Hero区域+分类胶囊+多条件筛选)
 │   │       ├── book/                  # 书籍详情 + 发布编辑
-│   │       ├── cart/                  # 购物车
+│   │       ├── cart/                  # 购物车(毛玻璃底栏)
 │   │       ├── order/                 # 订单列表
-│   │       ├── chat/                  # 聊天
+│   │       ├── chat/                  # 实时聊天
 │   │       ├── user/                  # 登录/注册/个人中心/我的发布/收藏
 │   │       └── admin/                 # 仪表盘/用户/审核/订单/分类/公告/日志/反馈
 │   ├── index.html                     # ECharts CDN引入
@@ -223,7 +222,7 @@ java -jar campus-book-server-1.0.0.jar
 
 | 表名 | 说明 | 关键特性 |
 |------|------|----------|
-| `user` | 用户表 | BCrypt密码、逻辑删除、信用分 |
+| `user` | 用户表 | BCrypt密码、逻辑删除、信用分、token_version |
 | `book` | 书籍表 | 乐观锁@Version、逻辑删除、状态机 |
 | `book_category` | 分类表 | 二级树结构(parent_id) |
 | `book_image` | 图片表 | UUID文件名、排序 |
@@ -362,7 +361,7 @@ server {
 
 ## 📄 许可证
 
-本项目采用 [MIT License](LICENSE) 开源。
+本项目采用 [MIT License](LICENSE.txt) 开源。
 
 ---
 

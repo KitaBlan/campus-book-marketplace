@@ -12,4 +12,7 @@ public interface ReviewMapper extends BaseMapper<Review> {
 
     @Select("SELECT * FROM review WHERE order_id = #{orderId} AND reviewer_id = #{reviewerId}")
     Review findByOrderIdAndReviewerId(Long orderId, Long reviewerId);
+
+    @Select("SELECT * FROM review WHERE order_id = #{orderId}")
+    Review findByOrderId(Long orderId);
 }

@@ -32,8 +32,7 @@ public class ReviewController {
 
     @GetMapping("/order/{orderId}")
     public Result<?> getReviewByOrderId(@PathVariable Long orderId) {
-        Long userId = SecurityUtils.getCurrentUserId();
-        return Result.success(reviewService.getReviewByOrderId(orderId, userId));
+        return Result.success(reviewService.getReviewByOrderId(orderId));
     }
 
 }

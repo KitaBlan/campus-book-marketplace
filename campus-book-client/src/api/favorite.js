@@ -12,6 +12,6 @@ export function checkFavorite(bookId) {
   return request.get(`/favorite/check/${bookId}`)
 }
 
-export function getFavorites() {
-  return request.get('/favorite/list')
+export function getFavorites(params) {
+  return request.get('/favorite/list', { params })
 }

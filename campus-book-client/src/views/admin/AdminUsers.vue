@@ -95,12 +95,12 @@ async function fetchUsers() {
 
     const res = await getUsers(params)
     const data = res.data
-    if (Array.isArray(data)) {
-      users.value = data
-      total.value = data.length
-    } else if (data.records) {
+    if (data.records) {
       users.value = data.records
       total.value = data.total || 0
+    } else if (Array.isArray(data)) {
+      users.value = data
+      total.value = data.length
     } else {
       users.value = []
       total.value = 0

@@ -18,6 +18,7 @@ public class BookVO {
     private String description;
     private String coverImage;
     private String status;
+    private String rejectReason;
     private Long userId;
     private Integer viewCount;
     private Integer favCount;

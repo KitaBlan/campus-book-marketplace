@@ -9,6 +9,7 @@ import com.campusbook.mapper.*;
 import com.campusbook.service.AdminService;
 import com.campusbook.service.AuditLogService;
 import com.campusbook.service.NotificationService;
+import com.campusbook.vo.BookVO;
 import com.campusbook.vo.OrderVO;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class AdminServiceImpl implements AdminService {
     private final BookMapper bookMapper;
     private final OrderMapper orderMapper;
     private final BookCategoryMapper bookCategoryMapper;
+    private final BookImageMapper bookImageMapper;
     private final AnnouncementMapper announcementMapper;
     private final ReviewMapper reviewMapper;
     private final NotificationService notificationService;
@@ -50,6 +52,28 @@ public class AdminServiceImpl implements AdminService {
 
     private Long getOperatorId() {
         return com.campusbook.security.SecurityUtils.getCurrentUserId();
+    }
+
+    private BookVO toBookVO(Book book) {
+        BookVO vo = new BookVO();
+        org.springframework.beans.BeanUtils.copyProperties(book, vo);
+
+        User seller = userMapper.selectById(book.getUserId());
+        if (seller != null) {
+            vo.setSellerName(seller.getNickname());
+            vo.setSellerAvatar(seller.getAvatar());
+            vo.setSellerCreditScore(seller.getCreditScore());
+        }
+
+        BookCategory category = bookCategoryMapper.selectById(book.getCategoryId());
+        if (category != null) {
+            vo.setCategoryName(category.getName());
+        }
+
+        List<BookImage> images = bookImageMapper.findByBookId(book.getId());
+        vo.setImageUrls(images.stream().map(BookImage::getImageUrl).collect(java.util.stream.Collectors.toList()));
+
+        return vo;
     }
 
     @Override
@@ -87,21 +111,23 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public IPage<Book> getPendingBooks(int page, int pageSize) {
+    public IPage<BookVO> getPendingBooks(int page, int pageSize) {
         Page<Book> pageObj = new Page<>(page, pageSize);
         LambdaQueryWrapper<Book> wrapper = new LambdaQueryWrapper<Book>()
                 .eq(Book::getStatus, "pending")
                 .orderByDesc(Book::getCreateTime);
-        return bookMapper.selectPage(pageObj, wrapper);
+        IPage<Book> result = bookMapper.selectPage(pageObj, wrapper);
+        return result.convert(this::toBookVO);
     }
 
     @Override
-    public IPage<Book> getReviewedBooks(int page, int pageSize) {
+    public IPage<BookVO> getReviewedBooks(int page, int pageSize) {
         Page<Book> pageObj = new Page<>(page, pageSize);
         LambdaQueryWrapper<Book> wrapper = new LambdaQueryWrapper<Book>()
                 .ne(Book::getStatus, "pending")
                 .orderByDesc(Book::getCreateTime);
-        return bookMapper.selectPage(pageObj, wrapper);
+        IPage<Book> result = bookMapper.selectPage(pageObj, wrapper);
+        return result.convert(this::toBookVO);
     }
 
     @Override
@@ -143,6 +169,7 @@ public class AdminServiceImpl implements AdminService {
             throw new BusinessException(404, "书籍不存在");
         }
         bookMapper.deleteById(bookId);
+        bookImageMapper.delete(new LambdaQueryWrapper<BookImage>().eq(BookImage::getBookId, bookId));
         audit("delete_book", "book", bookId, "删除书籍：《" + (book.getTitle() != null ? book.getTitle() : "未知") + "》");
     }
 

@@ -9,5 +9,6 @@ public interface ReviewService {
     void createReview(Long reviewerId, ReviewDTO dto);
     List<ReviewVO> getUserReviews(Long userId);
     ReviewVO getReviewByOrderId(Long orderId, Long reviewerId);
+    ReviewVO getReviewByOrderId(Long orderId);
     Integer calculateCreditScore(Long userId);
 }

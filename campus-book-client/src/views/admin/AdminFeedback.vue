@@ -103,6 +103,7 @@ async function fetchFeedbacks() {
     total.value = data.total || 0
   } catch {
     feedbacks.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }

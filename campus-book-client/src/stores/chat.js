@@ -3,6 +3,12 @@ import { ref } from 'vue'
 import { getConversations, getMessages, sendMessage as sendMsgApi } from '@/api/chat'
 import wsManager from '@/utils/websocket'
 
+function getMyId() {
+  try {
+    return JSON.parse(localStorage.getItem('userInfo') || '{}').id
+  } catch { return null }
+}
+
 export const useChatStore = defineStore('chat', () => {
   const conversations = ref([])
   const currentUserId = ref(null)
@@ -33,7 +39,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   async function sendMessage(toId, content) {
-    const myId = JSON.parse(localStorage.getItem('userInfo') || '{}').id
+    const myId = getMyId()
     const sent = wsManager.send(toId, content)
     if (!sent) {
       // Fallback to HTTP if WebSocket not connected
@@ -52,7 +58,7 @@ export const useChatStore = defineStore('chat', () => {
 
   function appendMessage(msg) {
     // Don't add duplicate (our own message already added via optimistic update)
-    const myId = JSON.parse(localStorage.getItem('userInfo') || '{}').id
+    const myId = getMyId()
     if (msg.fromId === myId) return
     // Only add if it's from the current conversation
     if (msg.fromId === currentUserId.value) {

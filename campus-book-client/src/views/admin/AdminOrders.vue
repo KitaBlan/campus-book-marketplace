@@ -62,7 +62,7 @@
       </el-table-column>
       <el-table-column label="金额" width="100" align="center">
         <template #default="{ row }">
-          <span style="color: #f56c6c; font-weight: 600;">&yen;{{ row.amount }}</span>
+          <span style="color: #ef4444; font-weight: 600;">&yen;{{ row.amount }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="100" align="center">

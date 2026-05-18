@@ -6,6 +6,7 @@ import com.campusbook.entity.Book;
 import com.campusbook.entity.BookCategory;
 import com.campusbook.entity.User;
 
+import com.campusbook.vo.BookVO;
 import com.campusbook.vo.OrderVO;
 
 import java.util.List;
@@ -14,8 +15,8 @@ import java.util.Map;
 public interface AdminService {
     IPage<User> getUsers(int page, int pageSize, String keyword);
     void updateUserStatus(Long userId, Integer status);
-    IPage<Book> getPendingBooks(int page, int pageSize);
-    IPage<Book> getReviewedBooks(int page, int pageSize);
+    IPage<BookVO> getPendingBooks(int page, int pageSize);
+    IPage<BookVO> getReviewedBooks(int page, int pageSize);
     void auditBook(Long bookId, String status, String reason);
     void deleteBook(Long bookId);
     void deleteReview(Long reviewId);

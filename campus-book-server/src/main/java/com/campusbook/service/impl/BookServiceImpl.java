@@ -131,6 +131,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @Transactional
     public void deleteBook(Long bookId, Long userId) {
         Book book = bookMapper.selectById(bookId);
         if (book == null) {
@@ -141,6 +142,7 @@ public class BookServiceImpl implements BookService {
         }
 
         bookMapper.deleteById(bookId);
+        bookImageMapper.delete(new LambdaQueryWrapper<BookImage>().eq(BookImage::getBookId, bookId));
     }
 
     @Override
