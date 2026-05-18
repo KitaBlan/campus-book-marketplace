@@ -1,6 +1,3 @@
-<p align="center">
-  <img src="data:image/svg+xml,..." width="80" alt="logo" style="display:none" />
-</p>
 <h1 align="center">📚 CampusBookSwap</h1>
 <h3 align="center">校园二手书籍交易交流平台</h3>
 
