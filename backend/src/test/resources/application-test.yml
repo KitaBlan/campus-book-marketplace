@@ -1,0 +1,56 @@
+server:
+  port: 0
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${TEST_DB_HOST:127.0.0.1}:${TEST_DB_PORT:3306}/${TEST_DB_NAME:bookmarket_test}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+    username: ${TEST_DB_USER:bookmarket_test}
+    password: ${TEST_DB_PASSWORD:BookMarket@Test2026}
+  flyway:
+    enabled: true
+    user: ${TEST_DB_USER:bookmarket_test}
+    password: ${TEST_DB_PASSWORD:BookMarket@Test2026}
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 1
+    clean-disabled: false
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+
+app:
+  jwt:
+    secret: dGVzdC1vbmx5LXNlY3JldC1mb3ItYXV0b21hdGVkLXRlc3RzLTIwMjYtdGVzdA==
+  upload:
+    dir: ${java.io.tmpdir}/bookmarket-test-uploads
+  privacy:
+    id-hmac-secret: test-only-id-hmac-secret
+  channel:
+    mode: mock
+    mock:
+      endpoints-enabled: true
+    payment:
+      mock:
+        secret: test-only-mock-pay-secret
+    logistics:
+      mock:
+        secret: test-only-mock-logistics-secret
+    sms:
+      mock:
+        fixed-code: "123456"
+    realname:
+      mock:
+        accept-prefix: "测试"
+  order:
+    auto-complete-enabled: false
+  security:
+    login-max-fail: 100
+    trusted-proxies: 127.0.0.1/32,::1/128
+  demo:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.campus.bookmarket: INFO

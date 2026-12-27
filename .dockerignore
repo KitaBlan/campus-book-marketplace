@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+backend/target
+backend/logs
+backend/uploads/private
+backend/uploads/book
+backend/uploads/avatar
+backend/uploads/evidence
+frontend/node_modules
+frontend/dist
+docs
+*.md
+.env
+.env.*
+!.env.example

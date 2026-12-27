@@ -1,0 +1,60 @@
+-- 订单收货地址快照 + 支付单
+ALTER TABLE `orders`
+  ADD COLUMN `address_id`        BIGINT       DEFAULT NULL COMMENT '下单时选择的地址ID' AFTER `remark`,
+  ADD COLUMN `receiver_name`     VARCHAR(50)  DEFAULT NULL COMMENT '收件人快照' AFTER `address_id`,
+  ADD COLUMN `receiver_phone`    VARCHAR(20)  DEFAULT NULL COMMENT '收件电话快照' AFTER `receiver_name`,
+  ADD COLUMN `receiver_region`   VARCHAR(100) DEFAULT NULL COMMENT '地区快照' AFTER `receiver_phone`,
+  ADD COLUMN `receiver_detail`   VARCHAR(200) DEFAULT NULL COMMENT '详细地址快照' AFTER `receiver_region`,
+  ADD COLUMN `pay_deadline`      DATETIME     DEFAULT NULL COMMENT '支付截止时间' AFTER `receiver_detail`,
+  ADD COLUMN `close_reason`      VARCHAR(50)  DEFAULT NULL COMMENT '关单原因 timeout/user/payment_failed' AFTER `pay_deadline`,
+  ADD COLUMN `after_sale_status` VARCHAR(20)  DEFAULT NULL COMMENT '当前售后状态摘要' AFTER `close_reason`,
+  ADD KEY `idx_status_pay_deadline` (`status`, `pay_deadline`),
+  ADD KEY `idx_buyer_created` (`buyer_id`, `created_at`);
+
+CREATE TABLE `payment_order` (
+  `id`                BIGINT        NOT NULL AUTO_INCREMENT,
+  `payment_no`        VARCHAR(40)   NOT NULL COMMENT '平台支付单号',
+  `order_id`          BIGINT        NOT NULL,
+  `buyer_id`          BIGINT        NOT NULL,
+  `amount`            DECIMAL(10,2) NOT NULL,
+  `channel`           VARCHAR(20)   NOT NULL DEFAULT 'mock' COMMENT 'mock/wechat/alipay',
+  `status`            VARCHAR(20)   NOT NULL DEFAULT 'created' COMMENT 'created/paying/success/failed/closed/refunded/partial_refunded',
+  `provider_trade_no` VARCHAR(64)   DEFAULT NULL COMMENT '渠道交易号',
+  `pay_url`           VARCHAR(500)  DEFAULT NULL COMMENT '收银台地址',
+  `client_ip`         VARCHAR(64)   DEFAULT NULL,
+  `expire_at`         DATETIME      NOT NULL COMMENT '支付单过期时间',
+  `paid_at`           DATETIME      DEFAULT NULL,
+  `closed_at`         DATETIME      DEFAULT NULL,
+  `fail_reason`       VARCHAR(200)  DEFAULT NULL,
+  `callback_payload`  TEXT          COMMENT '最近一次回调原文，便于对账',
+  `version`           INT           NOT NULL DEFAULT 0,
+  `created_at`        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_payment_no` (`payment_no`),
+  KEY `idx_order` (`order_id`),
+  KEY `idx_buyer_status` (`buyer_id`, `status`),
+  KEY `idx_status_expire` (`status`, `expire_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='支付单';
+
+CREATE TABLE `refund_order` (
+  `id`                 BIGINT        NOT NULL AUTO_INCREMENT,
+  `refund_no`          VARCHAR(40)   NOT NULL COMMENT '平台退款单号',
+  `payment_id`         BIGINT        NOT NULL,
+  `order_id`           BIGINT        NOT NULL,
+  `after_sale_id`      BIGINT        DEFAULT NULL,
+  `buyer_id`           BIGINT        NOT NULL,
+  `amount`             DECIMAL(10,2) NOT NULL,
+  `reason`             VARCHAR(200)  DEFAULT NULL,
+  `status`             VARCHAR(20)   NOT NULL DEFAULT 'created' COMMENT 'created/success/failed',
+  `provider_refund_no` VARCHAR(64)   DEFAULT NULL,
+  `refunded_at`        DATETIME      DEFAULT NULL,
+  `fail_reason`        VARCHAR(200)  DEFAULT NULL,
+  `created_at`         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_refund_no` (`refund_no`),
+  KEY `idx_payment` (`payment_id`),
+  KEY `idx_order` (`order_id`),
+  KEY `idx_after_sale` (`after_sale_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='退款单';

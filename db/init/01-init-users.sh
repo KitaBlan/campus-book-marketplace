@@ -1,0 +1,22 @@
+#!/bin/bash
+# 首次启动 MySQL 容器时执行：建库 + 创建最小权限账号。
+# 运行账号只有 DML 权限；迁移账号用于 Flyway，具有 DDL 权限。
+set -euo pipefail
+
+DB_NAME="${APP_DB_NAME:-bookmarket}"
+APP_USER="${APP_DB_USER:-bookmarket_app}"
+APP_PASSWORD="${APP_DB_PASSWORD:?please set APP_DB_PASSWORD}"
+MIGRATOR_USER="${MIGRATOR_DB_USER:-bookmarket_migrator}"
+MIGRATOR_PASSWORD="${MIGRATOR_DB_PASSWORD:?please set MIGRATOR_DB_PASSWORD}"
+
+mysql -uroot -p"${MYSQL_ROOT_PASSWORD}" <<SQL
+CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS '${APP_USER}'@'%' IDENTIFIED BY '${APP_PASSWORD}';
+GRANT SELECT, INSERT, UPDATE, DELETE ON \`${DB_NAME}\`.* TO '${APP_USER}'@'%';
+CREATE USER IF NOT EXISTS '${MIGRATOR_USER}'@'%' IDENTIFIED BY '${MIGRATOR_PASSWORD}';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES
+  ON \`${DB_NAME}\`.* TO '${MIGRATOR_USER}'@'%';
+FLUSH PRIVILEGES;
+SQL
+
+echo "created database ${DB_NAME} with app user ${APP_USER} and migrator ${MIGRATOR_USER}"

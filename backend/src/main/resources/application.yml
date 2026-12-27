@@ -1,0 +1,256 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/css,application/javascript
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:200}
+    max-swallow-size: 20MB
+
+spring:
+  application:
+    name: bookmarket
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:bookmarket}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    # 并发回调/退款依赖 READ_COMMITTED，避免 RR 快照读到旧状态造成误退款。
+    # 不在仓库写死数据库密码：demo/test 在各自 profile 提供默认值，production 必须由环境变量注入。
+    username: ${DB_USER:bookmarket_app}
+    password: ${APP_DB_PASSWORD:}
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      maximum-pool-size: ${DB_POOL_SIZE:30}
+      minimum-idle: 5
+      connection-timeout: 3000
+      connection-test-query: SELECT 1
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    # 迁移账号需要 DDL 权限；运行账号只需 DML，见 scripts/create-db-user.sql
+    user: ${FLYWAY_USER:bookmarket_migrator}
+    password: ${MIGRATOR_DB_PASSWORD:}
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
+    baseline-on-migrate: true
+    baseline-version: 1
+    baseline-description: legacy schema imported from db/schema.sql
+    validate-on-migrate: true
+    clean-disabled: true
+    table: flyway_schema_history
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+    use-code-as-default-message: true
+  servlet:
+    multipart:
+      max-file-size: ${UPLOAD_MAX_SIZE:10MB}
+      max-request-size: 30MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: ${ACTUATOR_HEALTH_DETAILS:never}
+      probes:
+        enabled: true
+  health:
+    db:
+      enabled: true
+  info:
+    env:
+      enabled: true
+  metrics:
+    tags:
+      application: bookmarket
+
+info:
+  app:
+    name: bookmarket
+    version: 1.0.0
+    description: Campus second-hand book marketplace
+
+app:
+  jwt:
+    # 生产环境必须通过 JWT_SECRET 注入 32+ 字节随机串；为空或默认值时启动失败。
+    secret: ${JWT_SECRET:}
+    # 缩短默认有效期，降低令牌泄露后的窗口；注销/改密会递增 tokenVersion 使其立即失效。
+    expire-hours: ${JWT_EXPIRE_HOURS:12}
+  upload:
+    dir: ${UPLOAD_DIR:./uploads}
+    max-size: ${UPLOAD_MAX_BYTES:10485760}
+    # 按用途分离目录，售后/举报凭证不通过静态 /uploads 直接暴露。
+    book-dir: ${UPLOAD_BOOK_DIR:book}
+    avatar-dir: ${UPLOAD_AVATAR_DIR:avatar}
+    evidence-dir: ${UPLOAD_EVIDENCE_DIR:evidence}
+    # 未通过审核图片的私有目录：不在静态映射内，必须经管理员审核后转存公开目录
+    private-dir: ${UPLOAD_PRIVATE_DIR:private}
+    # demo seed 内置封面目录，与书籍图片一样通过 /uploads 公开
+    cover-dir: ${UPLOAD_COVER_DIR:covers}
+    evidence-max-size: ${UPLOAD_EVIDENCE_MAX_BYTES:5242880}
+    evidence-daily-limit: ${UPLOAD_EVIDENCE_DAILY_LIMIT:20}
+  security:
+    login-max-fail: ${LOGIN_MAX_FAIL:5}
+    login-lock-seconds: ${LOGIN_LOCK_SECONDS:300}
+    chat-rate-per-minute: ${CHAT_RATE_PER_MINUTE:30}
+    chat-max-connections-per-ip: ${CHAT_MAX_CONNECTIONS_PER_IP:5}
+    # 仅信任这些代理传来的 X-Forwarded-For / X-Real-IP；逗号分隔 CIDR
+    trusted-proxies: ${TRUSTED_PROXIES:127.0.0.1/32,::1/128}
+    strict-config: ${STRICT_CONFIG:false}
+    # 已认证 WebSocket 连接的身份复检间隔（秒）：改密/注销/封禁最迟在该时间内断开
+    ws-revalidate-seconds: ${WS_REVALIDATE_SECONDS:60}
+    # 过期会话主动扫描间隔（秒）：不等客户端发消息也会关闭已过期连接
+    ws-sweep-seconds: ${WS_SWEEP_SECONDS:30}
+    # 空闲超时（秒）：超过该时间没有任何消息（含 ping）主动断开，0 表示不启用
+    ws-idle-timeout-seconds: ${WS_IDLE_TIMEOUT_SECONDS:1800}
+    # 跨实例身份快照短 TTL 缓存（秒）：其他实例改密/封禁后最迟在该时间内感知
+    ws-user-cache-seconds: ${WS_USER_CACHE_SECONDS:5}
+  cors:
+    # 明确列出允许的前端来源，逗号分隔；禁止 * 。生产必须改为真实域名。
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:8081,http://127.0.0.1:8081}
+  order:
+    timeout-minutes: ${ORDER_TIMEOUT_MINUTES:30}
+    auto-complete-days: ${ORDER_AUTO_COMPLETE_DAYS:7}
+    auto-complete-enabled: ${ORDER_AUTO_COMPLETE_ENABLED:true}
+  payment:
+    default-channel: ${PAYMENT_CHANNEL:}
+    expire-minutes: ${PAYMENT_EXPIRE_MINUTES:15}
+    callback-window-seconds: ${PAYMENT_CALLBACK_WINDOW_SECONDS:300}
+    # processing 退款超过该分钟数未回写结果 → needs_reconcile 人工对账（不自动重复调渠道）
+    refund-processing-timeout-minutes: ${REFUND_PROCESSING_TIMEOUT_MINUTES:15}
+  after-sale:
+    auto-close-days: ${AFTER_SALE_AUTO_CLOSE_DAYS:7}
+  moderation:
+    # 命中敏感词达到该等级时进入人工审核，超过该等级直接拒绝
+    review-manual-threshold: ${MODERATION_REVIEW_MANUAL_THRESHOLD:2}
+    review-reject-threshold: ${MODERATION_REVIEW_REJECT_THRESHOLD:3}
+    chat-block-threshold: ${MODERATION_CHAT_BLOCK_THRESHOLD:2}
+  verification:
+    sms-interval-seconds: ${SMS_INTERVAL_SECONDS:60}
+    sms-daily-limit: ${SMS_DAILY_LIMIT:10}
+    sms-ttl-seconds: ${SMS_TTL_SECONDS:300}
+    sms-max-attempts: ${SMS_MAX_ATTEMPTS:5}
+    sms-ip-hourly-limit: ${SMS_IP_HOURLY_LIMIT:30}
+  privacy:
+    policy-version: ${PRIVACY_POLICY_VERSION:2026-01}
+    export-retention-days: ${PRIVACY_EXPORT_RETENTION_DAYS:7}
+    export-daily-limit: ${PRIVACY_EXPORT_DAILY_LIMIT:3}
+    export-max-concurrent: ${PRIVACY_EXPORT_MAX_CONCURRENT:1}
+    # 身份证号使用 HMAC-SHA256 + 服务端 salt 存储；生产必须注入独立随机值。
+    id-hmac-secret: ${ID_HMAC_SECRET:}
+  channel:
+    # mock: 全部使用本地 Mock 适配器；production: 必须提供真实渠道参数，否则启动失败
+    mode: ${CHANNEL_MODE:}
+    mock:
+      # production 强制关闭 mock 回调/收银台端点
+      endpoints-enabled: ${MOCK_ENDPOINTS_ENABLED:false}
+    payment:
+      provider: ${PAYMENT_PROVIDER:}
+      mock:
+        notify-base-url: ${MOCK_PAY_NOTIFY_BASE_URL:http://localhost:8080/api/payments/callback/mock}
+        secret: ${MOCK_PAY_SECRET:}
+    logistics:
+      provider: ${LOGISTICS_PROVIDER:}
+      mock:
+        secret: ${MOCK_LOGISTICS_SECRET:}
+        auto-advance-minutes: ${MOCK_LOGISTICS_ADVANCE_MINUTES:0}
+    sms:
+      provider: ${SMS_PROVIDER:}
+      access-key-id: ${SMS_ACCESS_KEY_ID:}
+      access-key-secret: ${SMS_ACCESS_KEY_SECRET:}
+      sign-name: ${SMS_SIGN_NAME:}
+      template-code: ${SMS_TEMPLATE_CODE:}
+      mock:
+        # Mock 环境固定验证码，便于自动化测试；production 不加载
+        fixed-code: ${MOCK_SMS_CODE:}
+    realname:
+      provider: ${REALNAME_PROVIDER:}
+      access-key-id: ${REALNAME_ACCESS_KEY_ID:}
+      access-key-secret: ${REALNAME_ACCESS_KEY_SECRET:}
+      mock:
+        # 以配置前缀开头的姓名视为通过，便于演示两种分支；仅 demo 使用
+        accept-prefix: ${MOCK_REALNAME_ACCEPT_PREFIX:}
+    storage:
+      provider: ${STORAGE_PROVIDER:local}
+      local:
+        public-base-url: ${STORAGE_PUBLIC_BASE_URL:/uploads}
+    moderation:
+      # 图片内容审核 adapter；production 必须接入真实服务，缺失时启动失败
+      provider: ${IMAGE_MODERATION_PROVIDER:}
+      # 通用 HTTP 审核服务：provider=http 时启用，endpoint/api-key 缺失启动失败
+      http:
+        endpoint: ${IMAGE_MODERATION_ENDPOINT:}
+        api-key: ${IMAGE_MODERATION_API_KEY:}
+        timeout-ms: ${IMAGE_MODERATION_TIMEOUT_MS:3000}
+        # 响应体上限；超限按人工审核处理
+        max-response-bytes: ${IMAGE_MODERATION_MAX_RESPONSE_BYTES:65536}
+      mock:
+        # keyword=只按文件名敏感词判定；manual=正常图片也进 pending，走管理员放行队列
+        mode: ${IMAGE_MODERATION_MODE:keyword}
+    # 真实渠道凭据：仅 CHANNEL_MODE=production 且配置对应 provider 时使用。
+    # 仓库默认全部留空；production 启动校验会汇总缺失项并 fail-fast（见 docs/INTEGRATION.md）。
+    wechat:
+      pay:
+        app-id: ${WECHAT_PAY_APP_ID:}
+        mch-id: ${WECHAT_PAY_MCH_ID:}
+        api-v3-key: ${WECHAT_PAY_API_V3_KEY:}
+        merchant-serial-no: ${WECHAT_PAY_MERCHANT_SERIAL_NO:}
+        private-key-path: ${WECHAT_PAY_PRIVATE_KEY_PATH:}
+    alipay:
+      app-id: ${ALIPAY_APP_ID:}
+      private-key: ${ALIPAY_PRIVATE_KEY:}
+      public-key: ${ALIPAY_PUBLIC_KEY:}
+    kuaidi100:
+      customer: ${KUAIDI100_CUSTOMER:}
+      key: ${KUAIDI100_KEY:}
+    aliyun:
+      oss:
+        endpoint: ${ALIYUN_OSS_ENDPOINT:}
+        bucket: ${ALIYUN_OSS_BUCKET:}
+        access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:}
+        access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
+  bootstrap-admin:
+    # production 首次启动创建管理员；仓库不提供默认账号密码。
+    enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
+    username: ${BOOTSTRAP_ADMIN_USERNAME:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    phone: ${BOOTSTRAP_ADMIN_PHONE:}
+  demo:
+    # 仅 demo/test profile 允许为 true；production 启动校验会拒绝。
+    enabled: ${DEMO_ENABLED:false}
+
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    root: ${LOG_LEVEL:INFO}

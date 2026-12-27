@@ -1,0 +1,35 @@
+# Production profile：不加载 demo seed，不允许 mock 渠道与 mock 端点。
+# 所有密钥、数据库密码、渠道参数、初始管理员都从环境变量注入；
+# 缺少关键配置时启动直接失败（见 docs/INTEGRATION.md）。
+spring:
+  datasource:
+    username: ${DB_USER:}
+    password: ${APP_DB_PASSWORD:}
+  flyway:
+    user: ${FLYWAY_USER:}
+    password: ${MIGRATOR_DB_PASSWORD:}
+    locations: classpath:db/migration
+
+app:
+  demo:
+    enabled: false
+  security:
+    strict-config: true
+  channel:
+    mode: ${CHANNEL_MODE:}
+    mock:
+      endpoints-enabled: false
+  bootstrap-admin:
+    enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
+    username: ${BOOTSTRAP_ADMIN_USERNAME:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    phone: ${BOOTSTRAP_ADMIN_PHONE:}
+
+management:
+  endpoint:
+    health:
+      show-details: ${ACTUATOR_HEALTH_DETAILS:when-authorized}
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}

@@ -1,0 +1,64 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please search existing issues first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Also tell us what you expected to see.
+      placeholder: When I click "Pay" with the mock cashier, ...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start with docker compose up
+        2. Login as xiaoming
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: main@abcdef0
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Orders / payment
+        - After-sale / arbitration
+        - Logistics
+        - Verification / SMS
+        - Content moderation
+        - Privacy
+        - Frontend / i18n
+        - Build / CI / Docker
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Include the `X-Trace-Id` response header value when possible.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I am using the mock channel mode (not a real payment/SMS provider)
+          required: false
+        - label: I have removed secrets and personal data from the logs
+          required: true

@@ -1,0 +1,46 @@
+# Demo profile：仅用于本地演示与联调。
+# 这里的默认值只在 demo 生效，production 不加载本文件，且启动校验会拒绝 mock 渠道。
+spring:
+  datasource:
+    username: ${DB_USER:bookmarket_app}
+    password: ${APP_DB_PASSWORD:BookMarket@2026}
+  flyway:
+    user: ${FLYWAY_USER:bookmarket_migrator}
+    password: ${MIGRATOR_DB_PASSWORD:BookMarket@2026}
+    locations: classpath:db/migration,classpath:db/seed
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:demo-only-jwt-secret-do-not-use-in-production-2026-32bytes}
+  channel:
+    mode: mock
+    mock:
+      endpoints-enabled: ${MOCK_ENDPOINTS_ENABLED:true}
+    payment:
+      mock:
+        secret: ${MOCK_PAY_SECRET:demo-mock-pay-secret}
+    logistics:
+      mock:
+        secret: ${MOCK_LOGISTICS_SECRET:demo-mock-logistics-secret}
+    sms:
+      mock:
+        fixed-code: ${MOCK_SMS_CODE:123456}
+    realname:
+      mock:
+        accept-prefix: ${MOCK_REALNAME_ACCEPT_PREFIX:测试}
+    moderation:
+      mock:
+        # demo 下正常图片也进入待审核队列，便于演示管理员放行流程
+        mode: ${IMAGE_MODERATION_MODE:manual}
+  demo:
+    enabled: true
+  payment:
+    default-channel: mock
+  bootstrap-admin:
+    enabled: false
+
+logging:
+  level:
+    # 只开业务包 DEBUG；Spring Web 的 DEBUG 会打印请求体（含密码/验证码），必须保持 INFO。
+    com.campus.bookmarket: DEBUG
+    org.springframework.web: INFO
