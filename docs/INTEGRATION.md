@@ -429,8 +429,9 @@ curl -s -X POST localhost:8080/api/verification/sms \
       或改用全新库，避免生产沿用 demo 账号
 - [ ] `CHANNEL_MODE=production`，支付/短信/实名/物流/存储真实参数齐全（否则启动会报缺失清单）
 - [ ] 图片审核已实现 `ImageModerationGateway`（否则 production 启动失败）
-- [ ] 升级前已确认无重复手机号/渠道交易号/退款记录；启动时 `MigrationPreflightCallback`
-      会自动清理并在仍有重复时 fail-fast（排查脚本 `scripts/preflight_v8_v9.sql`）
+- [ ] 升级前已确认无重复手机号/渠道交易号/退款记录；启动时 Flyway 回调
+      `db/migration/beforeMigrate.sql` 会自动清理，仍有重复时由 V8 唯一索引报错、迁移失败
+      （排查脚本 `scripts/preflight_v8_v9.sql`）
 - [ ] 历史实名记录已按 V11 标记 `reverify_required`，V12 已清空旧 `id_no_hash`，并通知用户重新认证
 - [ ] Mock 固定验证码、`MOCK_*` 密钥未进入生产环境
 - [ ] `BOOTSTRAP_ADMIN_*` 使用一次性强密码，创建后按需改密或停用

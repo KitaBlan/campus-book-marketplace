@@ -107,7 +107,7 @@ flowchart LR
     U["浏览器<br/>Vue 3 + Element Plus + vue-i18n"] -->|"/api, /ws"| N["Nginx（Docker）<br/>或 Vite 代理"]
     N --> S["Spring Boot 3<br/>REST + WebSocket"]
     S --> DB[(MySQL 8)]
-    S --> F["Flyway<br/>V1–V12"]
+    S --> F["Flyway<br/>V1–V13"]
     S --> SEC["JWT + RBAC<br/>TraceId Filter"]
     S --> MOD["敏感词审核"]
     S --> AD["渠道适配器"]
@@ -140,9 +140,12 @@ docker compose up --build
 - 后端与 MySQL **默认不映射到宿主机**，只在 compose 内网；本地调试请用
   `docker-compose.override.yml` 临时映射 `8080`/`3306`，或
   `docker compose exec backend curl -s localhost:8080/actuator/health`。
-- **安全默认**：`SPRING_PROFILES_ACTIVE` 留空时使用干净库，不写 demo seed、不创建管理员、
-  不启用 mock 端点、不启用固定短信码。空 profile 同样按严格标准校验：占位数据库口令与
-  `CHANNEL_MODE=mock` 会被拒绝，演示数据必须显式开启：
+- **安全默认**：`SPRING_PROFILES_ACTIVE` 留空时不会加载任何演示数据（无 demo seed、不创建管理员、
+  不启用 mock 端点、不启用固定短信码），但也不会启动成功：空 profile 走与 production 相同的严格配置校验，
+  `CHANNEL_MODE` 为空、默认/占位数据库口令、demo 默认 JWT_SECRET、`CHANNEL_MODE=mock`、
+  `MOCK_ENDPOINTS_ENABLED=true` 或非空 `MOCK_SMS_CODE` 都会在 DataSource/Flyway 启动前 fail-fast。
+  跑演示请用 `demo` profile；compose（以及 `source .env` 导出的变量）会传入
+  `MOCK_ENDPOINTS_ENABLED=false` 与空的 `MOCK_SMS_CODE`，覆盖 demo profile 的内置默认值，所以要再显式给一次：
   `SPRING_PROFILES_ACTIVE=demo DEMO_ENABLED=true MOCK_ENDPOINTS_ENABLED=true MOCK_SMS_CODE=123456 docker compose up --build`。
   `.env.example` 故意将 `CHANNEL_MODE` 留空：demo 由 `demo` profile 内置 mock，生产必须显式设置
   `CHANNEL_MODE=production`。
@@ -164,8 +167,11 @@ set -a; source .env; set +a
 # 2. 建库 + 最小权限账号
 bash scripts/create-db-user.sh
 
-# 3. 后端（启动时自动执行 Flyway；演示默认值只在 demo profile 生效）
-cd backend && SPRING_PROFILES_ACTIVE=demo mvn spring-boot:run   # http://localhost:8080
+# 3. 后端（启动时自动执行 Flyway；demo profile 加载演示数据）。
+#    source .env 已导出 MOCK_ENDPOINTS_ENABLED=false 与空的 MOCK_SMS_CODE，
+#    会覆盖 demo profile 的内置默认值，这里需要再显式传一次。
+cd backend && SPRING_PROFILES_ACTIVE=demo MOCK_ENDPOINTS_ENABLED=true MOCK_SMS_CODE=123456 \
+  mvn spring-boot:run   # http://localhost:8080
 
 # 4. 前端
 cd frontend && npm install && npm run dev   # http://localhost:5173
@@ -255,7 +261,7 @@ backend/
     service/      领域逻辑
     mapper/       MyBatis-Plus Mapper
   src/main/resources/
-    db/migration/ Flyway V1–V12
+    db/migration/ Flyway V1–V13
     db/seed/      可重复执行的演示数据
     i18n/         后端错误消息（6 种语言）
 frontend/
@@ -270,9 +276,10 @@ scripts/          建库、启动、备份、冒烟测试
 
 当前工作区的真实结果（MySQL 8.0，JDK 17）：
 
-- `mvn -B verify`：**82 个测试全部通过，0 失败 0 错误**（真实 MySQL 集成测试 + 适配器单元测试 +
-  加固用例：并发支付回调、累计退款、多实例退款重试、超时/取消竞态、注销残留、同意/导出、
-  内容审核、WebSocket 来源与令牌失效、迁移升级、配置校验）。
+- `mvn -B verify`：后端测试共 **116 个测试方法 / 22 个测试类**（按 `backend/src/test/java` 统计；
+  真实 MySQL 集成测试 + 适配器单元测试 + 加固用例：并发支付回调、累计退款、多实例退款重试、
+  超时/取消竞态、注销残留、同意/导出、内容审核、WebSocket 来源与令牌失效、迁移升级、配置校验），
+  最近一次运行记录见 [docs/TEST-REPORT.md](docs/TEST-REPORT.md)。
 - `scripts/smoke_test.py`：注册 → 发布 → 审核 → 地址 → 下单快照 → Mock 支付 → 发货 → 轨迹 →
   退款 → 实名 → 隐私导出 → 后台统计，全链路通过
 - 前端 `npm run build`：生产构建通过

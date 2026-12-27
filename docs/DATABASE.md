@@ -1,7 +1,7 @@
 # 数据库设计说明
 
 - 数据库：MySQL 8.0，字符集 `utf8mb4` / `utf8mb4_unicode_ci`
-- 表数量：16 张基础业务表 + 交易/治理扩展表（Flyway V2–V12）
+- 表数量：16 张基础业务表 + 交易/治理扩展表（Flyway V2–V13）
 - 初始化：Flyway 迁移 `backend/src/main/resources/db/migration`；演示数据 `db/seed/R__demo_seed.sql`
   （`demo` profile 自动加载）；`db/schema.sql` 与 `db/seed.sql` 作为历史参考保留
 - 所有业务表使用 InnoDB；用户/书籍使用 `deleted` 逻辑删除；订单、书籍、支付单、售后单含 `version` 乐观锁字段
@@ -140,7 +140,8 @@ pending ──pay──> paid ──ship──> shipped ──receive──> rec
 | V10 | `V10__single_active_payment_and_pay_ref.sql` | 活跃支付单唯一、订单记录入账支付单、重复支付数据清理 |
 | V11 | `V11__stage2_privacy_moderation_upgrade.sql` | 审核资产 `object_key`/放行留痕、实名历史强制重认证、`uk_id_no_hmac` |
 | V12 | `V12__stage3_privacy_and_refund_retry.sql` | 清空历史无盐 `id_no_hash`，身份证仅保留 HMAC |
-| callback | `db/migration/beforeMigrate.sql` | V8/V9 升级前重复手机号/交易号/退款数据清理 |
+| V13 | `V13__duplicate_success_reconcile.sql` | 同一订单历史重复 `success` 支付单对账：保留最早一条，其余转 `needs_reconcile`，使 `uk_active_order` 可建立（幂等兜底） |
+| callback | `db/migration/beforeMigrate.sql` | 迁移前幂等清理重复手机号/渠道交易号/退款单/同订单重复 `success` 支付单 |
 
 扩容表说明：
 

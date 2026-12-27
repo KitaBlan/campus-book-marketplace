@@ -29,7 +29,13 @@ SELECT version, description FROM flyway_schema_history;
 cd backend && mvn -B verify
 ```
 
-结果：**82 个测试全部通过，0 failures，0 errors，0 skipped。**（Spring Boot 3.5.16 / Spring 6.2.19）
+结果：本次记录（2026-12-27）为 **82 个测试全部通过，0 failures，0 errors，0 skipped。**
+（Spring Boot 3.5.16 / Spring 6.2.19）。下表也只覆盖那一次运行。
+
+> 现状说明：此后测试源码又有新增与扩充，`backend/src/test/java` 目前共 **116 个 `@Test` 方法、
+> 22 个测试类**（含下表未列出的 `JwtJweRejectionTest`、`ModerationPrivateStorageTest`、
+> `RefundProcessingTimeoutTest`、`HttpImageModerationGatewayTest` 等）。重跑后的用例数、耗时与
+> 通过情况请以 `mvn -B verify` 的实际输出为准，并回填本节。
 
 | 测试类 | 用例数 | 覆盖内容 | 耗时 |
 | --- | --- | --- | --- |

@@ -112,7 +112,7 @@ flowchart LR
     U["Browser<br/>Vue 3 + Element Plus + vue-i18n"] -->|"/api, /ws"| N["Nginx (Docker)<br/>or Vite dev proxy"]
     N --> S["Spring Boot 3<br/>REST + WebSocket"]
     S --> DB[(MySQL 8)]
-    S --> F["Flyway<br/>V1–V12"]
+    S --> F["Flyway<br/>V1–V13"]
     S --> SEC["JWT filter + RBAC<br/>TraceId filter"]
     S --> MOD["Moderation<br/>sensitive words"]
     S --> AD["Channel adapters"]
@@ -151,10 +151,14 @@ docker compose up --build
 - Backend and MySQL are **not** published to the host by default; they live only on the compose
   network. For local debugging, add a `docker-compose.override.yml` that maps `8080`/`3306`, or
   use `docker compose exec backend curl -s localhost:8080/actuator/health`.
-- **Safe default:** leaving `SPRING_PROFILES_ACTIVE` empty starts a clean database with no demo
-  seed, no bootstrap admin, no mock endpoints and no fixed SMS code. The empty profile is also
-  validated strictly: placeholder DB passwords and `CHANNEL_MODE=mock` are rejected, so demo data
-  must be enabled explicitly:
+- **Safe default:** leaving `SPRING_PROFILES_ACTIVE` empty loads no demo data (no demo seed, no
+  bootstrap admin, no mock endpoints, no fixed SMS code) and does not start a usable instance
+  either: the empty profile goes through the same strict configuration guard as production, so an
+  empty `CHANNEL_MODE`, a default/placeholder DB password, the demo JWT secret,
+  `CHANNEL_MODE=mock`, `MOCK_ENDPOINTS_ENABLED=true` or a non-empty `MOCK_SMS_CODE` fail fast
+  before DataSource/Flyway start. Run the demo with the `demo` profile; compose (and a sourced
+  `.env`) export `MOCK_ENDPOINTS_ENABLED=false` and an empty `MOCK_SMS_CODE`, which override the
+  demo profile defaults, so set them again:
   `SPRING_PROFILES_ACTIVE=demo DEMO_ENABLED=true MOCK_ENDPOINTS_ENABLED=true MOCK_SMS_CODE=123456 docker compose up --build`.
   `.env.example` leaves `CHANNEL_MODE` empty on purpose: demo mode comes from the `demo` profile,
   while production must set `CHANNEL_MODE=production` explicitly.
@@ -177,8 +181,11 @@ set -a; source .env; set +a
 # 2. create database + least-privilege accounts
 bash scripts/create-db-user.sh
 
-# 3. backend (Flyway migrates on startup; demo profile loads sample data)
-cd backend && mvn spring-boot:run   # http://localhost:8080
+# 3. backend (Flyway migrates on startup; the demo profile loads sample data).
+#    Sourcing .env exported MOCK_ENDPOINTS_ENABLED=false and an empty MOCK_SMS_CODE,
+#    which override the demo profile defaults, so pass them again here.
+cd backend && SPRING_PROFILES_ACTIVE=demo MOCK_ENDPOINTS_ENABLED=true MOCK_SMS_CODE=123456 \
+  mvn spring-boot:run   # http://localhost:8080
 
 # 4. frontend
 cd frontend && npm install && npm run dev   # http://localhost:5173
@@ -275,7 +282,7 @@ backend/
     service/      domain logic
     mapper/       MyBatis-Plus mappers
   src/main/resources/
-    db/migration/ Flyway V1–V12
+    db/migration/ Flyway V1–V13
     db/seed/      idempotent demo data
     i18n/         backend error messages (6 languages)
 frontend/
@@ -295,10 +302,12 @@ creation and demo data shows real book covers. Real user uploads (`uploads/priva
 
 Real results from the current working tree (MySQL 8.0, JDK 17):
 
-- `mvn -B verify` — **82 tests, 0 failures, 0 errors** (integration tests against a real MySQL
-  instance, plus adapter unit tests and hardened suites: concurrent payment callbacks, cumulative
-  refunds, multi-instance refund retry, timeout/cancel races, deletion residue, consent/export,
-  moderation, WebSocket origin/token revocation, migration upgrades, config guard).
+- `mvn -B verify` — backend suite: **116 test methods across 22 test classes**, counted from
+  `backend/src/test/java` (integration tests against a real MySQL instance, plus adapter unit tests
+  and hardened suites: concurrent payment callbacks, cumulative refunds, multi-instance refund
+  retry, timeout/cancel races, deletion residue, consent/export, moderation, WebSocket
+  origin/token revocation, migration upgrades, config guard). The last recorded run, with raw
+  output, is in [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
 - `scripts/smoke_test.py` — end-to-end: register with SMS → publish → admin approve → address →
   order with snapshot → mock payment → ship → tracking → refund → verification → privacy export →
   admin stats.

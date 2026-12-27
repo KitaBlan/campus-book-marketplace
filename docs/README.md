@@ -13,7 +13,7 @@
 
 ## 当前版本要点
 
-- Spring Boot 3.5 + MyBatis-Plus 3.5 + Flyway（V1–V12）+ MySQL 8
+- Spring Boot 3.5 + MyBatis-Plus 3.5 + Flyway（V1–V13）+ MySQL 8
 - Vue 3 + Element Plus + vue-i18n（中/英/日/韩/西/法）
 - 16 张基础表 + 交易/治理扩展表
 - 支付、物流、短信、实名、对象存储均为 Mock 适配器，可离线跑通完整交易闭环；

@@ -1,8 +1,8 @@
 -- V8/V9 升级前排查脚本（只读，不修改数据）。
 -- 用途：在已有业务数据的库从 V7 升级前，先确认以下查询均返回 0；
 --       若有结果，请先人工清理或备份后由 DBA 处理。
--- 应用启动时 MigrationPreflightCallback 会自动清理手机号/渠道交易号/退款重复并再次校验，
--- 仍有重复时启动失败。
+-- 应用启动时 Flyway 回调 db/migration/beforeMigrate.sql 会自动清理手机号/渠道交易号/退款重复，
+-- 仍有重复时由 V8 唯一索引报错，迁移失败、启动随之中止。
 
 -- 1. 重复手机号（V8 会建 uk_phone）
 SELECT `phone`, COUNT(*) AS cnt, GROUP_CONCAT(`id`) AS ids

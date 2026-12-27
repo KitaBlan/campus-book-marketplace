@@ -81,7 +81,7 @@
 
 ## 5. 自动化与验收证据
 
-- [ ] 后端：`mvn -B verify`（当前基线：95 tests，0 failures）
+- [ ] 后端：`mvn -B verify`（当前：116 个测试方法 / 22 个测试类；最近一次运行记录见 [TEST-REPORT.md](TEST-REPORT.md)）
 - [ ] 前端：`npm run build`
 - [ ] 六语：`node scripts/check-i18n.mjs`（当前：6 语言 1046 keys，missing=0）
 - [ ] 冒烟：`python3 scripts/smoke_test.py http://127.0.0.1:8080`（13 步；会写数据，需在可重置环境执行）
@@ -123,6 +123,8 @@
 2. 准备 `.env`（第 2 节全部必填项），`docker compose config` 校验占位符。
 3. `docker compose build`，随后 `docker compose up -d`。
 4. 观察启动日志：Flyway 版本、`production_bean_validation_passed`、无 fail-fast 列表。
-5. `curl -fsS https://<域名>/actuator/health` 为 UP；登录管理员完成一次只读巡检。
+5. 健康检查：compose 未把 8080 发布到宿主机、Nginx 也没有 `/actuator` 路由，需进容器执行
+   `docker compose exec backend curl -fsS localhost:8080/actuator/health` 确认为 UP；
+   随后登录管理员完成一次只读巡检。
 6. 备份首个生产快照；记录镜像 tag 与迁移版本。
 7. 回滚：停止服务 → 回退镜像 tag → 用发布前备份恢复数据库（迁移不回滚）。

@@ -16,9 +16,12 @@ well-tested changes matter more than clever ones.
 
 ```bash
 cp .env.example .env          # fill in JWT_SECRET, DB passwords
-docker compose up --build
-# frontend http://localhost:8081
-# backend  http://localhost:8080/actuator/health
+# demos need the demo profile; compose forwards MOCK_ENDPOINTS_ENABLED=false and an empty
+# MOCK_SMS_CODE, which override the demo profile defaults, so set them explicitly
+SPRING_PROFILES_ACTIVE=demo DEMO_ENABLED=true MOCK_ENDPOINTS_ENABLED=true MOCK_SMS_CODE=123456 \
+  docker compose up --build
+# frontend http://localhost:8081 (the only port published to the host)
+# backend health: docker compose exec backend curl -fsS localhost:8080/actuator/health
 ```
 
 ### Manual
