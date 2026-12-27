@@ -97,6 +97,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as echarts from 'echarts'
+// echarts 6 更换了默认主题（坐标轴文字、图例间距等），这里注册官方提供的 v5 兼容主题，
+// 保证升级后图表外观与 5.x 一致。
+import 'echarts/theme/v5.js'
 import api from '@/api'
 
 const { t, locale } = useI18n()
@@ -123,7 +126,7 @@ function formatTime(v) {
 
 function render() {
   if (lineRef.value) {
-    lineChart = echarts.init(lineRef.value)
+    lineChart = echarts.init(lineRef.value, 'v5')
     const trend = stats.value.orderTrend || []
     lineChart.setOption({
       grid: { left: 40, right: 20, top: 30, bottom: 30 },
@@ -147,7 +150,7 @@ function render() {
     })
   }
   if (pieRef.value) {
-    pieChart = echarts.init(pieRef.value)
+    pieChart = echarts.init(pieRef.value, 'v5')
     const dist = (stats.value.categoryDistribution || []).slice(0, 8)
     pieChart.setOption({
       tooltip: { trigger: 'item' },
