@@ -26,7 +26,7 @@ public interface BookMapper extends BaseMapper<Book> {
 
     @Select("SELECT c.name AS name, COUNT(b.id) AS value FROM book_category c " +
             "LEFT JOIN book b ON b.category_id=c.id AND b.deleted=0 AND b.status='approved' " +
-            "WHERE c.parent_id<>0 GROUP BY c.id, c.name ORDER BY value DESC")
+            "WHERE c.parent_id<>0 GROUP BY c.id, c.name ORDER BY value DESC, c.id ASC")
     List<Map<String, Object>> categoryDistribution();
 
     @Select("SELECT COUNT(*) FROM book WHERE status=#{status} AND deleted=0")

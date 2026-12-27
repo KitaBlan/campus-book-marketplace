@@ -212,8 +212,8 @@ public class BookService {
             qw.ge(Book::getConditionLevel, conditionLevel);
         }
         switch (sort == null ? "latest" : sort) {
-            case "price_asc" -> qw.orderByAsc(Book::getPrice);
-            case "price_desc" -> qw.orderByDesc(Book::getPrice);
+            case "price_asc" -> qw.orderByAsc(Book::getPrice).orderByAsc(Book::getId);
+            case "price_desc" -> qw.orderByDesc(Book::getPrice).orderByAsc(Book::getId);
             case "popular" -> qw.orderByDesc(Book::getViewCount);
             default -> qw.orderByDesc(Book::getCreatedAt);
         }
