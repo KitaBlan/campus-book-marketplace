@@ -40,6 +40,46 @@ support, so please keep that in mind before investing a lot of time in a report.
 
 Older commits, forks and local modifications are not supported.
 
+## Reviewed dependency advisories
+
+Dependabot alerts that are closed because the vulnerable code path is not reachable are recorded
+here, with the evidence, so the next person does not have to redo the analysis.
+
+### GHSA-j78m-9gg8-cf67 / CVE-2026-14242 — `io.jsonwebtoken:jjwt-impl` JWE decompression (alert #2)
+
+**Advisory.** jjwt `<= 0.13.0` inflates JWE payloads (`zip` header, DEFLATE) without bounding the
+output, so a tiny token can expand to gigabytes and exhaust the heap.
+
+**No upstream fix exists.** Maven Central's newest `jjwt-impl` is `0.13.0`, which is still inside the
+affected range, so there is no version to upgrade to. This project pins `0.12.7` in
+`backend/pom.xml`.
+
+**Why it is not reachable here.** The backend only issues and verifies JWS:
+
+- `JwtUtil.generateToken` signs with an HMAC key; the only parsing call is
+  `Jwts.parser().verifyWith(...).build().parseSignedClaims(token)`.
+- Nothing in `backend/` calls `decryptWith`, `encryptWith`, `parseEncryptedClaims`, or configures a
+  JWE/AES key, and no token carries a `zip` header.
+- jjwt only decompresses a JWE after it has located a decryption key. With a signing key only, a
+  five-segment JWE fails immediately with `UnsupportedJwtException: Cannot decrypt JWE payload:
+  unable to locate key`, before any inflation happens.
+- jjwt also inflates the payload of a JWS whose header declares `zip`, but only *after* the
+  signature verifies, so that variant needs the HMAC secret. No token this project issues carries
+  a `zip` header.
+
+**Defence in depth added.** `JwtUtil.parse` now validates the token shape before handing it to jjwt:
+a five-segment JWE is rejected explicitly, and any header declaring `enc` or `zip` is refused, so
+no code path can reach a decryption/inflation branch even if JWE support is added later.
+`JwtJweRejectionTest` pins this with a 2 MB payload compressed to a ~3 KB DEFLATE JWE (~700:1):
+the request gets 401 and never expands.
+
+Request-body or header size limits are *not* the mitigation — that bomb is smaller than any sane
+header limit.
+
+**Status.** Dependabot alert #2 is tracked as `vulnerable_code_not_used`, with this section as the
+justification. Revisit if the project ever starts parsing encrypted or compressed tokens, or when a
+jjwt release newer than `0.13.0` is published.
+
 ## Scope
 
 In scope: authentication and authorization flaws, injection, unsafe deserialization, privilege
