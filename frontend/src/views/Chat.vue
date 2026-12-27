@@ -197,8 +197,17 @@ function scrollBottom() {
 
 function shortTime(v) {
   if (!v) return ''
-  const s = String(v).replace('T', ' ')
-  return s.slice(5, 16)
+  const raw = String(v)
+  // 带时区标记的时间（如本地发送消息时的 toISOString）先转成本地时间再展示；
+  // 后端接口返回的本地时间字符串没有时区标记，按原样截取。
+  if (/(Z|[+-]\d{2}:?\d{2})$/.test(raw)) {
+    const date = new Date(raw)
+    if (!Number.isNaN(date.getTime())) {
+      const pad = (n) => String(n).padStart(2, '0')
+      return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+    }
+  }
+  return raw.replace('T', ' ').slice(5, 16)
 }
 
 onMounted(async () => {

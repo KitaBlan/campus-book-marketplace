@@ -145,9 +145,14 @@ function go(path) {
   router.push(path)
 }
 
-function onCommand(command) {
+async function onCommand(command) {
   if (command === 'logout') {
-    api.logout().catch(() => {})
+    // 先带 token 完成退出请求，再清理本地登录态，避免请求发出时 token 已被清空
+    try {
+      await api.logout()
+    } catch (e) {
+      /* 退出接口失败也继续清理本地登录态 */
+    }
     store.logout()
     ElMessage.success(t('shell.logoutSuccess'))
     router.push('/')
