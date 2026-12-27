@@ -12,9 +12,10 @@ Please do not open a public issue for anything that could be exploited.
 Use the private advisory form: **Security → Report a vulnerability** on
 [KitaBlan/campus-book-marketplace](https://github.com/KitaBlan/campus-book-marketplace/security/advisories/new).
 It keeps the report, the discussion and the fix private until an advisory is published, and it
-gives us one place to coordinate the disclosure date.
+gives us one place to coordinate the disclosure date. That form is the only reporting channel —
+this project has no security mailbox.
 
-If that form is not available to you, email **fanxiaodubf@outlook.com** instead. Useful details:
+Useful details to include:
 
 - affected version or commit (a `prod-v1.0.x` tag or a commit SHA from `main`)
 - what an attacker can do and what they need to start (a normal account, the demo profile, ...)
