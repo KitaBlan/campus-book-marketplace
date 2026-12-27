@@ -19,7 +19,11 @@ spring:
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:bookmarket}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    # forceConnectionTimeZoneToSession 让 DB 会话时区与 JVM 时区（Asia/Shanghai）一致：
+    # 业务 SQL 里用了 NOW()，而实体时间由 JVM 写入，两者必须是同一个时钟。
+    # 用 %2B08:00 而不是 +08:00：连接串里未编码的 + 会被解码成空格；也不要用命名时区，
+    # 容器版 MySQL 默认没有加载时区表，SET time_zone='Asia/Shanghai' 会直接失败。
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:bookmarket}?useUnicode=true&characterEncoding=utf8&connectionTimeZone=%2B08:00&forceConnectionTimeZoneToSession=true&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
     # 并发回调/退款依赖 READ_COMMITTED，避免 RR 快照读到旧状态造成误退款。
     # 不在仓库写死数据库密码：demo/test 在各自 profile 提供默认值，production 必须由环境变量注入。
     username: ${DB_USER:bookmarket_app}

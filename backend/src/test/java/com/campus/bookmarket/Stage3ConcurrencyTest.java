@@ -381,8 +381,7 @@ class Stage3ConcurrencyTest extends IntegrationTestSupport {
         req.setOriginalPrice(new BigDecimal("59.00"));
         req.setPrice(new BigDecimal("20.00"));
         req.setConditionLevel(4);
-        req.setCategoryId(jdbc.queryForObject(
-                "SELECT id FROM book_category WHERE parent_id <> 0 LIMIT 1", Integer.class));
+        req.setCategoryId(seedCategory());
         req.setDescription("九成新");
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
@@ -588,5 +587,12 @@ class Stage3ConcurrencyTest extends IntegrationTestSupport {
         pool.shutdown();
         assertThat(pool.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
         return errors;
+    }
+
+    /** 测试库 book_category 可能为空（迁移不写入分类），发布书籍需要二级分类，这里幂等插入一个根+子分类。 */
+    private Integer seedCategory() {
+        jdbc.update("INSERT IGNORE INTO book_category(id,name,parent_id,sort,status) VALUES(9000,'教材',0,1,1)");
+        jdbc.update("INSERT IGNORE INTO book_category(id,name,parent_id,sort,status) VALUES(9001,'计算机',9000,1,1)");
+        return 9001;
     }
 }
